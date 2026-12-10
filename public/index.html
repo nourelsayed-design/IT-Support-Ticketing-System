@@ -3,10 +3,39 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ServiceHub</title>
+  <title>ServiceHub - Tickets</title>
+  <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-  <h1>ServiceHub</h1>
-  <p>IT Support Ticketing System is running.</p>
+  <header class="site-header">
+    <h1>ServiceHub</h1>
+    <p>IT Support Ticketing System</p>
+  </header>
+
+  <main class="container">
+    <section class="filters">
+      <input type="text" id="search" placeholder="Search tickets...">
+
+      <select id="status">
+        <option value="">All statuses</option>
+        <option value="Open">Open</option>
+        <option value="In Progress">In Progress</option>
+        <option value="Resolved">Resolved</option>
+      </select>
+
+      <select id="category">
+        <option value="">All categories</option>
+        <option value="Network">Network</option>
+        <option value="Account">Account</option>
+        <option value="Hardware">Hardware</option>
+        <option value="Software">Software</option>
+        <option value="Other">Other</option>
+      </select>
+    </section>
+
+    <section id="ticket-list" class="ticket-list"></section>
+  </main>
+
+  <script src="js/app.js"></script>
 </body>
 </html>
