@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ServiceHub - New Ticket</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <h1>ServiceHub</h1>
+    <p>IT Support Ticketing System</p>
+  </header>
+
+  <main class="container">
+    <nav class="nav">
+      <a href="index.html">All tickets</a>
+      <a href="new-ticket.html">New ticket</a>
+    </nav>
+
+    <h2>Submit a ticket</h2>
+
+    <div id="message" class="message" hidden></div>
+
+    <form id="ticket-form" class="ticket-form" novalidate>
+      <label for="title">Title</label>
+      <input type="text" id="title" name="title">
+
+      <label for="description">Description</label>
+      <textarea id="description" name="description" rows="5"></textarea>
+
+      <label for="category">Category</label>
+      <select id="category" name="category">
+        <option value="">Choose a category</option>
+        <option value="Network">Network</option>
+        <option value="Account">Account</option>
+        <option value="Hardware">Hardware</option>
+        <option value="Software">Software</option>
+        <option value="Other">Other</option>
+      </select>
+
+      <label for="priority">Priority</label>
+      <select id="priority" name="priority">
+        <option value="">Choose a priority</option>
+        <option value="Low">Low</option>
+        <option value="Medium">Medium</option>
+        <option value="High">High</option>
+      </select>
+
+      <button type="submit">Submit ticket</button>
+    </form>
+  </main>
+
+  <script src="js/new-ticket.js"></script>
+</body>
+</html>
