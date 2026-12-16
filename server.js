@@ -1,8 +1,70 @@
 const express = require('express');
 const app = express();
 const db = require('./db');
+const session = require('express-session');
+const bcrypt = require('bcrypt');
+
 app.use(express.json());
+app.use(session({
+  secret: 'servicehub-dev-secret-change-me',
+  resave: false,
+  saveUninitialized: false,
+  cookie: { httpOnly: true, sameSite: 'lax' }
+}));
 app.use(express.static('public'));
+
+// Access rules
+function requireLogin(req, res, next) {
+  if (!req.session.user) {
+    return res.status(401).json({ error: 'Please log in first.', errors: ['Please log in first.'] });
+  }
+  next();
+}
+
+function requireStaff(req, res, next) {
+  if (!req.session.user) {
+    return res.status(401).json({ error: 'Please log in first.' });
+  }
+  if (req.session.user.role !== 'staff') {
+    return res.status(403).json({ error: 'Only IT staff can do this.' });
+  }
+  next();
+}
+
+// Auth: log in
+app.post('/api/login', (req, res) => {
+  const { username, password } = req.body || {};
+
+  if (typeof username !== 'string' || typeof password !== 'string' ||
+      username.trim() === '' || password === '') {
+    return res.status(400).json({ error: 'Username and password are required.' });
+  }
+
+  const user = db.prepare('SELECT * FROM users WHERE username = ?').get(username.trim());
+
+  if (!user || !bcrypt.compareSync(password, user.password_hash)) {
+    return res.status(401).json({ error: 'Invalid username or password.' });
+  }
+
+  req.session.user = { id: user.id, username: user.username, role: user.role };
+  res.json(req.session.user);
+});
+
+// Auth: log out
+app.post('/api/logout', (req, res) => {
+  req.session.destroy(() => {
+    res.json({ ok: true });
+  });
+});
+
+// Auth: who is logged in?
+app.get('/api/me', (req, res) => {
+  if (!req.session.user) {
+    return res.status(401).json({ error: 'Not logged in.' });
+  }
+  res.json(req.session.user);
+});
+
 // J1: list tickets, with optional search and filters
 app.get('/api/tickets', (req, res) => {
   const { search, status, category } = req.query;
@@ -29,11 +91,11 @@ app.get('/api/tickets', (req, res) => {
   res.json(tickets);
 });
 
-// J2: create a ticket (with server-side validation)
+// J2: create a ticket (logged-in users only, with server-side validation)
 const VALID_CATEGORIES = ['Network', 'Account', 'Hardware', 'Software', 'Other'];
 const VALID_PRIORITIES = ['Low', 'Medium', 'High'];
 
-app.post('/api/tickets', (req, res) => {
+app.post('/api/tickets', requireLogin, (req, res) => {
   const { title, description, category, priority } = req.body || {};
   const errors = [];
 
@@ -59,14 +121,14 @@ app.post('/api/tickets', (req, res) => {
     return res.status(400).json({ errors });
   }
 
-  // Temporary: user 1 until login is built
   const result = db.prepare(
     'INSERT INTO tickets (title, description, category, priority, status, created_by) VALUES (?, ?, ?, ?, ?, ?)'
-  ).run(title.trim(), description.trim(), category, priority, 'Open', 1);
+  ).run(title.trim(), description.trim(), category, priority, 'Open', req.session.user.id);
 
   const ticket = db.prepare('SELECT * FROM tickets WHERE id = ?').get(result.lastInsertRowid);
   res.status(201).json(ticket);
 });
+
 const PORT = 3000;
 app.listen(PORT, () => {
   console.log(`ServiceHub running on http://localhost:${PORT}`);

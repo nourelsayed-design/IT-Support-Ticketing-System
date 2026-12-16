@@ -45,7 +45,7 @@ form.addEventListener('submit', async (event) => {
       showSuccess(body);
       form.reset();
     } else {
-      showErrors(body.errors || ['Something went wrong.']);
+      showErrors(body.errors || [body.error || ('Something went wrong (status ' + res.status + ').')]);
     }
   } catch (err) {
     showErrors(['Could not reach the server.']);
