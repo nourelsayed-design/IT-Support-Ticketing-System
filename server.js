@@ -175,6 +175,19 @@ app.delete('/api/tickets/:id', requireStaff, (req, res) => {
   db.prepare('DELETE FROM tickets WHERE id = ?').run(id);
   res.status(204).end();
 });
+// Unknown API routes return JSON instead of an HTML error page
+app.use('/api', (req, res) => {
+  res.status(404).json({ error: 'Route not found.' });
+});
+
+// Controlled errors: malformed request bodies and unexpected failures
+app.use((err, req, res, next) => {
+  if (err.type === 'entity.parse.failed') {
+    return res.status(400).json({ error: 'Request body is not valid JSON.' });
+  }
+  console.error(err);
+  res.status(500).json({ error: 'Server error.' });
+});
 const PORT = 3000;
 app.listen(PORT, () => {
   console.log(`ServiceHub running on http://localhost:${PORT}`);
