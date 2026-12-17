@@ -155,6 +155,26 @@ app.patch('/api/tickets/:id/status', requireStaff, (req, res) => {
   res.json(ticket);
 });
 
+// Delete a ticket (IT staff only; only Resolved tickets may be deleted)
+app.delete('/api/tickets/:id', requireStaff, (req, res) => {
+  const id = Number(req.params.id);
+
+  if (!Number.isInteger(id)) {
+    return res.status(400).json({ error: 'Invalid ticket id.' });
+  }
+
+  const ticket = db.prepare('SELECT * FROM tickets WHERE id = ?').get(id);
+  if (!ticket) {
+    return res.status(404).json({ error: 'Ticket not found.' });
+  }
+
+  if (ticket.status !== 'Resolved') {
+    return res.status(409).json({ error: 'Only resolved tickets can be deleted.' });
+  }
+
+  db.prepare('DELETE FROM tickets WHERE id = ?').run(id);
+  res.status(204).end();
+});
 const PORT = 3000;
 app.listen(PORT, () => {
   console.log(`ServiceHub running on http://localhost:${PORT}`);

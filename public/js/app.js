@@ -19,11 +19,17 @@ function staffControls(ticket) {
     .map(s => `<option value="${s}"${s === ticket.status ? ' selected' : ''}>${s}</option>`)
     .join('');
 
+  // The delete button only appears for resolved tickets (the server enforces this too)
+  const deleteButton = ticket.status === 'Resolved'
+    ? `<button type="button" class="delete-btn" data-id="${ticket.id}">Delete ticket</button>`
+    : '';
+
   return `
     <div class="staff-controls">
       <label>Update status:
         <select class="status-select" data-id="${ticket.id}">${options}</select>
       </label>
+      ${deleteButton}
       <span class="update-note" id="note-${ticket.id}"></span>
     </div>`;
 }
@@ -80,6 +86,29 @@ listEl.addEventListener('change', async (event) => {
       loadTickets(); // redraw so the badge shows the new status
     } else {
       note.textContent = body.error || 'Update failed.';
+    }
+  } catch (err) {
+    note.textContent = 'Could not reach the server.';
+  }
+});
+
+// Staff: delete a resolved ticket
+listEl.addEventListener('click', async (event) => {
+  if (!event.target.classList.contains('delete-btn')) return;
+
+  const id = event.target.dataset.id;
+  const note = document.getElementById('note-' + id);
+
+  if (!window.confirm(`Delete ticket #${id}? This cannot be undone.`)) return;
+
+  try {
+    const res = await fetch(`/api/tickets/${id}`, { method: 'DELETE' });
+
+    if (res.status === 204) {
+      loadTickets(); // the ticket is gone, so redraw the list
+    } else {
+      const body = await res.json();
+      note.textContent = body.error || 'Delete failed.';
     }
   } catch (err) {
     note.textContent = 'Could not reach the server.';
