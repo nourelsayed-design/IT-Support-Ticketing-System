@@ -129,7 +129,34 @@ app.post('/api/tickets', requireLogin, (req, res) => {
   res.status(201).json(ticket);
 });
 
+// J3: update a ticket's status (IT staff only)
+const VALID_STATUSES = ['Open', 'In Progress', 'Resolved'];
+
+app.patch('/api/tickets/:id/status', requireStaff, (req, res) => {
+  const id = Number(req.params.id);
+  const { status } = req.body || {};
+
+  if (!Number.isInteger(id)) {
+    return res.status(400).json({ error: 'Invalid ticket id.' });
+  }
+
+  if (!VALID_STATUSES.includes(status)) {
+    return res.status(400).json({ error: 'Status is not valid.' });
+  }
+
+  const existing = db.prepare('SELECT id FROM tickets WHERE id = ?').get(id);
+  if (!existing) {
+    return res.status(404).json({ error: 'Ticket not found.' });
+  }
+
+  db.prepare('UPDATE tickets SET status = ? WHERE id = ?').run(status, id);
+
+  const ticket = db.prepare('SELECT * FROM tickets WHERE id = ?').get(id);
+  res.json(ticket);
+});
+
 const PORT = 3000;
 app.listen(PORT, () => {
   console.log(`ServiceHub running on http://localhost:${PORT}`);
 });
+

@@ -3,11 +3,29 @@ const searchEl = document.getElementById('search');
 const statusEl = document.getElementById('status');
 const categoryEl = document.getElementById('category');
 
+let currentUser = null;
+
 // Escape text so ticket content can't inject HTML into the page
 function escapeHtml(text) {
   const div = document.createElement('div');
   div.textContent = text;
   return div.innerHTML;
+}
+
+function staffControls(ticket) {
+  if (!currentUser || currentUser.role !== 'staff') return '';
+
+  const options = ['Open', 'In Progress', 'Resolved']
+    .map(s => `<option value="${s}"${s === ticket.status ? ' selected' : ''}>${s}</option>`)
+    .join('');
+
+  return `
+    <div class="staff-controls">
+      <label>Update status:
+        <select class="status-select" data-id="${ticket.id}">${options}</select>
+      </label>
+      <span class="update-note" id="note-${ticket.id}"></span>
+    </div>`;
 }
 
 function renderTickets(tickets) {
@@ -23,6 +41,7 @@ function renderTickets(tickets) {
       <span class="badge status-${t.status.replace(/ /g, '-')}">${escapeHtml(t.status)}</span>
       <span class="badge">${escapeHtml(t.category)}</span>
       <span class="badge">Priority: ${escapeHtml(t.priority)}</span>
+      ${staffControls(t)}
     </article>
   `).join('');
 }
@@ -42,8 +61,42 @@ async function loadTickets() {
   }
 }
 
+// Staff: change a ticket's status
+listEl.addEventListener('change', async (event) => {
+  if (!event.target.classList.contains('status-select')) return;
+
+  const id = event.target.dataset.id;
+  const note = document.getElementById('note-' + id);
+
+  try {
+    const res = await fetch(`/api/tickets/${id}/status`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ status: event.target.value })
+    });
+    const body = await res.json();
+
+    if (res.ok) {
+      loadTickets(); // redraw so the badge shows the new status
+    } else {
+      note.textContent = body.error || 'Update failed.';
+    }
+  } catch (err) {
+    note.textContent = 'Could not reach the server.';
+  }
+});
+
+async function loadCurrentUser() {
+  try {
+    const res = await fetch('/api/me');
+    currentUser = res.ok ? await res.json() : null;
+  } catch (err) {
+    currentUser = null;
+  }
+}
+
 searchEl.addEventListener('input', loadTickets);
 statusEl.addEventListener('change', loadTickets);
 categoryEl.addEventListener('change', loadTickets);
 
-loadTickets();
+loadCurrentUser().then(loadTickets);

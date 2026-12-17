@@ -169,3 +169,26 @@ body {
   margin: 0;
   padding-left: 1.25rem;
 }
+
+/* Staff controls on ticket cards */
+.staff-controls {
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid #e5e7eb;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.staff-controls select {
+  padding: 0.4rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  font-size: 0.95rem;
+}
+
+.update-note {
+  color: #991b1b;
+  font-size: 0.9rem;
+}
