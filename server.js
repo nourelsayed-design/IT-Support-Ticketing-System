@@ -6,7 +6,7 @@ const bcrypt = require('bcrypt');
 
 app.use(express.json());
 app.use(session({
-  secret: 'servicehub-dev-secret-change-me',
+ secret: process.env.SESSION_SECRET || require('crypto').randomBytes(32).toString('hex'),
   resave: false,
   saveUninitialized: false,
   cookie: { httpOnly: true, sameSite: 'lax' }
