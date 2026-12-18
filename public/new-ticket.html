@@ -7,17 +7,19 @@
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
   <header class="site-header">
     <h1>ServiceHub</h1>
     <p>IT Support Ticketing System</p>
   </header>
 
-  <main class="container">
-        <nav class="nav" id="nav"></nav>
+  <main class="container" id="main">
+    <nav class="nav" id="nav" aria-label="Main navigation"></nav>
 
     <h2>Submit a ticket</h2>
 
-    <div id="message" class="message" hidden></div>
+    <div id="message" class="message" role="alert" hidden></div>
 
     <form id="ticket-form" class="ticket-form" novalidate>
       <label for="title">Title</label>
@@ -48,7 +50,7 @@
     </form>
   </main>
 
-    <script src="js/nav.js"></script>
+  <script src="js/nav.js"></script>
   <script src="js/new-ticket.js"></script>
 </body>
 </html>
