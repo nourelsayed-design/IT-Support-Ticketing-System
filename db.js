@@ -1,5 +1,6 @@
 const Database = require('better-sqlite3');
 const bcrypt = require('bcrypt');
+const crypto = require('crypto');
 
 const db = new Database(process.env.DB_FILE || 'servicehub.db');
 
@@ -24,14 +25,28 @@ db.exec(`
   );
 `);
 
+// Demo passwords are never stored in the code. They come from the
+// environment, or are generated randomly and printed once at first start.
+function seedPassword(envName) {
+  const fromEnv = process.env[envName];
+  if (fromEnv) return { value: fromEnv, generated: false };
+  return { value: crypto.randomBytes(9).toString('base64url'), generated: true };
+}
+
 // Sample data (only added when the tables are empty)
 const userCount = db.prepare('SELECT COUNT(*) AS n FROM users').get().n;
 if (userCount === 0) {
+  const userPw = seedPassword('SEED_USER_PASSWORD');
+  const staffPw = seedPassword('SEED_STAFF_PASSWORD');
+
   const addUser = db.prepare(
     'INSERT INTO users (username, password_hash, role) VALUES (?, ?, ?)'
   );
-  addUser.run('student1', bcrypt.hashSync('password123', 10), 'user');
-  addUser.run('staff1', bcrypt.hashSync('staffpass123', 10), 'staff');
+  addUser.run('student1', bcrypt.hashSync(userPw.value, 10), 'user');
+  addUser.run('staff1', bcrypt.hashSync(staffPw.value, 10), 'staff');
+
+  if (userPw.generated) console.log('Demo login  student1 / ' + userPw.value);
+  if (staffPw.generated) console.log('Demo login  staff1   / ' + staffPw.value);
 
   const addTicket = db.prepare(
     'INSERT INTO tickets (title, description, category, priority, status, created_by) VALUES (?, ?, ?, ?, ?, ?)'

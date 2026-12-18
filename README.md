@@ -38,10 +38,19 @@ the business rule, security checks, and the stored data itself.
 
 ## Demo accounts (sample data only)
 
-| Username | Password     | Role  |
-|----------|--------------|-------|
-| student1 | password123  | user  |
-| staff1   | staffpass123 | staff |
+The seed script creates two accounts the first time the database is created:
+`student1` (role user) and `staff1` (role staff). No passwords are stored in the code or in this repository.
+
+- If you do nothing, random passwords are generated and printed once in the terminal when the server first starts. Copy them from there.
+- To choose your own passwords, set them before the first start (PowerShell):
+
+```
+$env:SEED_USER_PASSWORD = "choose-a-password"
+$env:SEED_STAFF_PASSWORD = "choose-another-password"
+npm start
+```
+
+To reset the accounts, stop the server, delete `servicehub.db`, and start it again.
 
 ## User journeys
 

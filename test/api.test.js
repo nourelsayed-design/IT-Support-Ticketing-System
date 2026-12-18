@@ -10,6 +10,8 @@ const PORT = 3101;
 const BASE = `http://127.0.0.1:${PORT}`;
 const DB_FILE = path.join(os.tmpdir(), `servicehub-test-${Date.now()}.db`);
 
+const USER_PW = 'test-user-pass-1';
+const STAFF_PW = 'test-staff-pass-1';
 let server;
 let studentCookie;
 let staffCookie;
@@ -59,7 +61,7 @@ const ticketCount = () => dbRead('SELECT COUNT(*) AS n FROM tickets')[0].n;
 before(async () => {
   server = spawn(process.execPath, ['server.js'], {
     cwd: path.join(__dirname, '..'),
-    env: { ...process.env, PORT: String(PORT), DB_FILE },
+        env: { ...process.env, PORT: String(PORT), DB_FILE, SEED_USER_PASSWORD: USER_PW, SEED_STAFF_PASSWORD: STAFF_PW },
     stdio: 'ignore'
   });
 
@@ -128,8 +130,8 @@ test('AUTH: wrong password is rejected with 401', async () => {
 });
 
 test('AUTH: correct logins work and /api/me does not expose password hashes', async () => {
-  studentCookie = await login('student1', 'password123');
-  staffCookie = await login('staff1', 'staffpass123');
+    studentCookie = await login('student1', USER_PW);
+  staffCookie = await login('staff1', STAFF_PW);
   assert.ok(studentCookie);
   assert.ok(staffCookie);
 
@@ -150,8 +152,8 @@ test('SECURITY: stored passwords are bcrypt hashes, not plain text', async () =>
   assert.ok(users.length >= 2);
   for (const u of users) {
     assert.ok(u.password_hash.startsWith('$2'));
-    assert.notEqual(u.password_hash, 'password123');
-    assert.notEqual(u.password_hash, 'staffpass123');
+        assert.notEqual(u.password_hash, USER_PW);
+    assert.notEqual(u.password_hash, STAFF_PW);
   }
 });
 
