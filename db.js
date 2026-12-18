@@ -1,7 +1,7 @@
 const Database = require('better-sqlite3');
 const bcrypt = require('bcrypt');
 
-const db = new Database('servicehub.db');
+const db = new Database(process.env.DB_FILE || 'servicehub.db');
 
 db.exec(`
   CREATE TABLE IF NOT EXISTS users (

@@ -31,6 +31,48 @@ body {
   padding: 1rem;
 }
 
+/* Navigation */
+.nav {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.nav a {
+  color: #1e3a8a;
+  font-weight: bold;
+  text-decoration: none;
+}
+
+.nav a:hover {
+  text-decoration: underline;
+}
+
+.nav-spacer {
+  margin-left: auto;
+}
+
+.nav-user {
+  color: #4b5563;
+  font-size: 0.95rem;
+}
+
+.nav-logout {
+  padding: 0.4rem 0.8rem;
+  background: white;
+  color: #1e3a8a;
+  border: 1px solid #1e3a8a;
+  border-radius: 6px;
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+
+.nav-logout:hover {
+  background: #eff6ff;
+}
+
+/* Search and filters */
 .filters {
   display: flex;
   flex-wrap: wrap;
@@ -50,6 +92,7 @@ body {
   flex: 1 1 220px;
 }
 
+/* Ticket list */
 .ticket-list {
   display: grid;
   gap: 0.75rem;
@@ -90,24 +133,7 @@ body {
   padding: 2rem;
 }
 
-/* Navigation links */
-.nav {
-  display: flex;
-  gap: 1rem;
-  margin-bottom: 1rem;
-}
-
-.nav a {
-  color: #1e3a8a;
-  font-weight: bold;
-  text-decoration: none;
-}
-
-.nav a:hover {
-  text-decoration: underline;
-}
-
-/* New ticket form */
+/* Forms (new ticket and log in) */
 .ticket-form {
   display: flex;
   flex-direction: column;
@@ -192,6 +218,7 @@ body {
   color: #991b1b;
   font-size: 0.9rem;
 }
+
 /* Delete button */
 .delete-btn {
   padding: 0.4rem 0.8rem;
